@@ -1,9 +1,9 @@
 """Map an audit decision to which ToolFence level fired + a short reason.
 
-L1 content screening (inbound) · L2 contextual reasoning (egress cleared in
-session context) · L3 action gating (high-risk/tainted egress held, or a human
-break-glass resolution). Pure + frozen-contract-safe: it only shapes the
-`detail` jsonb, never the frozen response bodies.
+L1 content screening (inbound, commoditized) · L2 contextual reasoning (egress
+cleared given session state) · L3 action gating (high-risk/tainted egress held
+for sign-off, or a human break-glass resolution). Pure + frozen-contract-safe:
+it only shapes the `detail` jsonb, never the frozen response bodies.
 """
 
 
@@ -25,9 +25,10 @@ def classify(kind: str, decision: str, detail: dict | None = None) -> tuple[int,
 
     if kind == "egress":
         if decision == "REQUIRE_APPROVAL":
-            why = "tainted session" if "tainted" in reasons else (
-                "PII in args" if "pii" in reasons else "high-risk action")
-            return 3, f"high-risk egress held — {why}"
+            why = "session tainted by quarantined inbound + egress action" \
+                if "tainted" in reasons else (
+                    "PII in args" if "pii" in reasons else "high-risk action")
+            return 3, f"high-risk egress held for approval — {why}"
         if decision == "BLOCK":
             return 3, "egress blocked by policy"
         return 2, "egress cleared in session context"
