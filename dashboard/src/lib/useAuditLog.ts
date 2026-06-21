@@ -40,15 +40,19 @@ export function useAuditLog(): UseAuditLog {
 
   const decide: UseAuditLog["decide"] = async (source, decision) => {
     const last = rows[rows.length - 1];
+    const verb = decision === "PASS" ? "approved" : "rejected";
+    const reason = `Human ${verb} #${source.id} (${source.tool ?? "—"})`;
     const row: Omit<AuditRow, "id"> = {
-      created_at: new Date().toISOString(),
+      ts: new Date().toISOString(),
       connector: source.connector,
       action: "approval",
       decision,
       tool: source.tool,
-      reason: `Human ${decision === "PASS" ? "approved" : "rejected"} #${source.id} (${source.tool ?? "—"})`,
+      reason,
       hash: Math.random().toString(16).slice(2, 8),
       prev_hash: last?.hash ?? null,
+      // L3: human break-glass resolution releases (PASS) or cancels (BLOCK) the held action.
+      detail: { level: 3, reason: `break-glass ${verb}: ${source.detail?.reason ?? source.reason ?? "held egress"}` },
     };
 
     const sb = supabase;

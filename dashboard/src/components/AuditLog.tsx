@@ -76,6 +76,7 @@ export function AuditLog({ rows }: { rows: AuditRow[] }) {
                 <th className="py-1.5 font-medium">#</th>
                 <th className="py-1.5 font-medium">Connector</th>
                 <th className="py-1.5 font-medium">Decision</th>
+                <th className="py-1.5 font-medium">Level</th>
                 <th className="py-1.5 font-medium">prev → hash</th>
               </tr>
             </thead>
@@ -88,6 +89,9 @@ export function AuditLog({ rows }: { rows: AuditRow[] }) {
                     <Badge className={decisionStyle[r.decision].className}>
                       {r.decision}
                     </Badge>
+                  </td>
+                  <td className="py-1.5 text-zinc-400" title={r.detail?.reason ?? ""}>
+                    {r.detail?.level ? `L${r.detail.level}` : "—"}
                   </td>
                   <td className="py-1.5 font-mono text-zinc-600">
                     {(r.prev_hash ?? "∅").slice(0, 6)} → {r.hash.slice(0, 6)}
