@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 import audit
 import egress
+import levels
 from classifier import classify
 from heuristics import sanitize, screen_heuristics
 
@@ -82,9 +83,15 @@ async def egress_gate(req: EgressReq):
 
 @app.post("/api/audit", dependencies=[Depends(require_key)])
 async def post_audit(req: AuditReq):
-    return await audit.append(req.kind, req.decision, req.detail)
+    # Stamp which level fired + a short reason onto the freeform detail jsonb.
+    # setdefault: a caller (e.g. dashboard approval) may supply its own.
+    detail = dict(req.detail or {})
+    level, reason = levels.classify(req.kind, req.decision, detail)
+    detail.setdefault("level", level)
+    detail.setdefault("reason", reason)
+    return await audit.append(req.kind, req.decision, detail)
 
 
-@app.get("/api/audit/verify", dependencies=[Depends(require_key)])
+@app.get("/api/audit/verify")  # ponytail: read-only chain check, public on purpose — write/egress routes stay gated
 def get_audit_verify():
     return audit.verify()

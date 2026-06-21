@@ -4,8 +4,12 @@ import { decisionStyle } from "@/lib/decision";
 import { cn } from "@/lib/utils";
 import type { AuditRow } from "@/types";
 
-const time = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+// "<DECISION> · L<level> · <reason>" — level/reason from detail, reason falls
+// back to the row's own column; missing pieces drop out.
+const levelLine = (r: AuditRow) =>
+  [r.decision, r.detail?.level ? `L${r.detail.level}` : null, r.detail?.reason ?? r.reason]
+    .filter(Boolean)
+    .join(" · ");
 
 export function LiveDecisionFeed({ rows }: { rows: AuditRow[] }) {
   const feed = [...rows].reverse(); // newest first
@@ -39,13 +43,11 @@ export function LiveDecisionFeed({ rows }: { rows: AuditRow[] }) {
                         <code className="truncate text-xs text-zinc-600">{r.tool}</code>
                       )}
                     </div>
-                    {r.reason && (
-                      <p className="truncate text-xs text-zinc-500">{r.reason}</p>
-                    )}
+                    <p className="truncate text-xs text-zinc-500">{levelLine(r)}</p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <Badge className={s.className}>{s.label}</Badge>
-                    <span className="text-[10px] text-zinc-600">{time(r.created_at)}</span>
+                    <span className="text-[10px] text-zinc-600">{new Date(r.ts).toLocaleString()}</span>
                   </div>
                 </li>
               );

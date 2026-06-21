@@ -44,14 +44,15 @@ Create the table and turn on Realtime:
 ```sql
 create table public.audit_log (
   id          bigint generated always as identity primary key,
-  created_at  timestamptz not null default now(),
+  ts          timestamptz not null default now(),
   connector   text not null,
   action      text not null check (action in ('ingest','egress','approval')),
   decision    text not null check (decision in ('PASS','FLAG','BLOCK','REQUIRE_APPROVAL')),
   tool        text,
   reason      text,
   hash        text not null,
-  prev_hash   text
+  prev_hash   text,
+  detail      jsonb           -- { level: 1|2|3, reason: "..." } stamped by the screen service
 );
 
 -- Realtime for the Live Decision Feed
