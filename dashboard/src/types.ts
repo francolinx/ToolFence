@@ -4,7 +4,7 @@ export type Action = "ingest" | "egress" | "approval";
 // Mirrors the Supabase `audit_log` table. See README for the schema DDL.
 export interface AuditRow {
   id: number;
-  created_at: string;
+  ts: string;
   connector: string;
   action: Action;
   decision: Decision;

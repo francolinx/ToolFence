@@ -85,6 +85,6 @@ async def post_audit(req: AuditReq):
     return await audit.append(req.kind, req.decision, req.detail)
 
 
-@app.get("/api/audit/verify", dependencies=[Depends(require_key)])
+@app.get("/api/audit/verify")  # ponytail: read-only chain check, public on purpose — write/egress routes stay gated
 def get_audit_verify():
     return audit.verify()

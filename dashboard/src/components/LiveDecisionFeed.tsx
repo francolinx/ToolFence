@@ -4,9 +4,6 @@ import { decisionStyle } from "@/lib/decision";
 import { cn } from "@/lib/utils";
 import type { AuditRow } from "@/types";
 
-const time = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
 export function LiveDecisionFeed({ rows }: { rows: AuditRow[] }) {
   const feed = [...rows].reverse(); // newest first
 
@@ -45,7 +42,7 @@ export function LiveDecisionFeed({ rows }: { rows: AuditRow[] }) {
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <Badge className={s.className}>{s.label}</Badge>
-                    <span className="text-[10px] text-zinc-600">{time(r.created_at)}</span>
+                    <span className="text-[10px] text-zinc-600">{new Date(r.ts).toLocaleString()}</span>
                   </div>
                 </li>
               );
