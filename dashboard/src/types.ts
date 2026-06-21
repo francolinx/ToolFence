@@ -1,10 +1,11 @@
 export type Decision = "PASS" | "FLAG" | "BLOCK" | "REQUIRE_APPROVAL";
 export type Action = "ingest" | "egress" | "approval";
+export type Level = 1 | 2 | 3;
 
-// Which ToolFence level fired + a short reason, stamped on the audit row's
-// `detail` jsonb by the screen service. Optional: legacy rows may lack it.
+// Which ToolFence defense level fired + a short reason, stamped on the audit
+// row's `detail` jsonb by the screen service. Optional: legacy rows may lack it.
 export interface AuditDetail {
-  level?: 1 | 2 | 3;
+  level?: Level;
   reason?: string;
   [k: string]: unknown;
 }

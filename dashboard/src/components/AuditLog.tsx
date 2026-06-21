@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, XCircle, Loader2, RefreshCw, Link2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { decisionStyle } from "@/lib/decision";
+import { decisionStyle, levelStyle } from "@/lib/decision";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { AuditRow } from "@/types";
@@ -90,8 +90,14 @@ export function AuditLog({ rows }: { rows: AuditRow[] }) {
                       {r.decision}
                     </Badge>
                   </td>
-                  <td className="py-1.5 text-zinc-400" title={r.detail?.reason ?? ""}>
-                    {r.detail?.level ? `L${r.detail.level}` : "—"}
+                  <td className="py-1.5" title={r.detail?.reason ?? ""}>
+                    {r.detail?.level ? (
+                      <span className={levelStyle[r.detail.level].className}>
+                        {levelStyle[r.detail.level].label}
+                      </span>
+                    ) : (
+                      <span className="text-zinc-600">—</span>
+                    )}
                   </td>
                   <td className="py-1.5 font-mono text-zinc-600">
                     {(r.prev_hash ?? "∅").slice(0, 6)} → {r.hash.slice(0, 6)}
