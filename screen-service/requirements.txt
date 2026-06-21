@@ -1,0 +1,4 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+httpx==0.28.1
+# Optional local-model fallback (USE_LOCAL_MODEL=1): pip install transformers torch
